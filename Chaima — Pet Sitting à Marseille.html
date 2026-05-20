@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chaima — Pet Sitting à Marseille</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #FDE8F0; --pink-mid: #F2AACE; --pink-dark: #D4609A;
+    --blue: #B8C8E8; --blue-dark: #3A3A6E;
+    --green-light: #D8F5E8; --green-dark: #2A6E4A;
+    --white: #fff; --text: #3A3A6E; --muted: #7A7A9E;
+    --warn: #FFF3CD; --warn-border: #FFBB33; --warn-text: #7A5A00;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; background: var(--pink); color: var(--text); min-height: 100vh; }
+
+  header { background: var(--blue); padding: 24px 20px 20px; text-align: center; border-bottom: 4px solid var(--blue-dark); animation: slideDown 0.5s ease; }
+  @keyframes slideDown { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  header h1 { font-family: 'Fredoka One', cursive; font-size: clamp(26px, 7vw, 40px); color: var(--blue-dark); }
+  header p { font-size: 14px; color: #5A5A8E; margin-top: 4px; }
+  .price-tag { display: inline-block; background: var(--blue-dark); color: var(--pink); font-family: 'Fredoka One', cursive; font-size: 16px; padding: 6px 18px; border-radius: 999px; margin-top: 10px; animation: pop 0.4s 0.3s both; }
+  @keyframes pop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  nav { display: flex; background: #E8B8D0; border-bottom: 3px solid var(--pink-dark); position: sticky; top: 0; z-index: 50; }
+  nav button { flex: 1; padding: 13px 4px; font-family: 'Fredoka One', cursive; font-size: clamp(12px, 3vw, 15px); color: #7A3A5E; background: none; border: none; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -3px; transition: all 0.2s; }
+  nav button.active { background: var(--pink); color: var(--blue-dark); border-bottom-color: var(--blue-dark); }
+
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 40px; }
+  .tab-panel { display: none; animation: fadeIn 0.3s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .sec-title { font-family: 'Fredoka One', cursive; font-size: 20px; color: var(--blue-dark); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+  /* INFO BANNER */
+  .info-banner { background: var(--warn); border: 2px solid var(--warn-border); border-radius: 14px; padding: 13px 16px; margin-bottom: 18px; font-size: 14px; color: var(--warn-text); line-height: 1.55; }
+  .info-banner strong { font-weight: 800; }
+
+  /* TARIFS SECTION */
+  .tarifs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
+  .tarif-card { background: var(--white); border-radius: 14px; border: 2px solid var(--blue); padding: 14px 12px; text-align: center; }
+  .tarif-card .t-label { font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .tarif-card .t-price { font-family: 'Fredoka One', cursive; font-size: 26px; color: var(--blue-dark); }
+  .tarif-card .t-note { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+  .tarif-card.highlight { background: var(--blue); border-color: var(--blue-dark); }
+  .tarif-card.highlight .t-label { color: var(--blue-dark); }
+  .tarif-card.highlight .t-price { color: var(--blue-dark); }
+  .tarif-card.highlight .t-note { color: #4A4A7E; }
+  .tarif-extra { background: #FFF3E0; border: 2px solid #FFAA33; border-radius: 14px; padding: 12px 16px; font-size: 13px; color: #7A4A00; margin-bottom: 18px; line-height: 1.5; }
+  .paiement-note { background: var(--green-light); border: 2px solid #7ACA9A; border-radius: 14px; padding: 12px 16px; font-size: 13px; color: var(--green-dark); margin-bottom: 8px; font-weight: 700; }
+
+  /* CALENDAR */
+  .cal-nav-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .cal-nav-btn { background: var(--blue); border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 20px; cursor: pointer; color: var(--blue-dark); font-weight: 800; transition: background 0.15s; }
+  .cal-nav-btn:hover { background: var(--pink-mid); }
+  .cal-month { font-family: 'Fredoka One', cursive; font-size: 20px; color: var(--blue-dark); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 14px; }
+  .cal-label { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); padding-bottom: 4px; }
+  .cal-day { aspect-ratio: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: clamp(12px, 3vw, 14px); font-weight: 700; cursor: pointer; border: 2px solid transparent; background: #FDE8F0; color: var(--text); transition: all 0.15s; }
+  .cal-day.avail { background: var(--green-light); color: var(--green-dark); }
+  .cal-day.avail:hover { background: #A8E8C8; transform: scale(1.1); }
+  .cal-day.selected { background: var(--blue-dark) !important; color: #FDE8F0 !important; transform: scale(1.1); }
+  .cal-day.today { border-color: var(--pink-dark); }
+  .cal-day.disabled { opacity: 0.3; cursor: not-allowed; }
+  .cal-day.empty { background: transparent; cursor: default; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .leg-dot { width: 13px; height: 13px; border-radius: 50%; }
+
+  /* SLOTS */
+  .slots-wrap { background: var(--white); border-radius: 18px; padding: 16px; border: 2px solid var(--blue); margin-bottom: 18px; }
+  .slots-date { font-family: 'Fredoka One', cursive; font-size: 17px; color: var(--blue-dark); margin-bottom: 12px; }
+  .slots-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .slot-btn { padding: 12px 6px; border-radius: 12px; border: 2px solid var(--pink-mid); background: var(--pink); color: #6A3A5E; font-family: 'Fredoka One', cursive; font-size: clamp(12px, 3vw, 14px); cursor: pointer; text-align: center; transition: all 0.15s; line-height: 1.3; }
+  .slot-btn:hover:not(:disabled) { background: var(--pink-mid); border-color: var(--pink-dark); transform: scale(1.04); }
+  .slot-btn.selected { background: var(--blue-dark); color: #FDE8F0; border-color: var(--blue-dark); }
+  .slot-btn:disabled { opacity: 0.35; cursor: not-allowed; background: #DDD; border-color: #CCC; color: #888; }
+
+  /* FORM */
+  .booking-card { background: var(--white); border-radius: 18px; padding: 18px; border: 2px solid var(--pink-mid); margin-bottom: 16px; }
+  .form-row { margin-bottom: 14px; }
+  .form-label { display: block; font-size: 13px; font-weight: 800; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-label .required { color: var(--pink-dark); }
+  .form-input, .form-select, .form-textarea { width: 100%; padding: 11px 14px; border-radius: 12px; border: 2px solid var(--blue); font-family: 'Nunito', sans-serif; font-size: 15px; color: var(--text); background: var(--pink); outline: none; transition: border 0.15s; }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--blue-dark); background: var(--white); }
+  .form-textarea { resize: vertical; min-height: 70px; }
+  .animal-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .animal-chip { padding: 8px 16px; border-radius: 999px; border: 2px solid var(--pink-mid); background: var(--pink); color: #7A3A5E; font-family: 'Fredoka One', cursive; font-size: 15px; cursor: pointer; transition: all 0.15s; }
+  .animal-chip.sel { background: var(--blue); border-color: var(--blue-dark); color: var(--blue-dark); }
+
+  .confirm-btn { width: 100%; padding: 16px; background: var(--blue-dark); color: var(--pink); border: none; border-radius: 16px; font-family: 'Fredoka One', cursive; font-size: 22px; cursor: pointer; letter-spacing: 0.5px; transition: transform 0.15s, opacity 0.15s; box-shadow: 0 4px 0 #23236A; }
+  .confirm-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 #23236A; }
+  .confirm-btn:active { transform: translateY(1px); box-shadow: 0 2px 0 #23236A; }
+  .confirm-btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+  /* RESERVATIONS */
+  .resa-card { background: var(--white); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; border: 2px solid var(--blue); display: flex; align-items: flex-start; gap: 12px; animation: fadeIn 0.3s ease; }
+  .resa-icon { font-size: 30px; flex-shrink: 0; margin-top: 2px; }
+  .resa-name { font-weight: 800; font-size: 16px; color: var(--blue-dark); }
+  .resa-detail { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .resa-badge { margin-left: auto; font-family: 'Fredoka One', cursive; font-size: 13px; background: var(--blue); color: var(--blue-dark); padding: 5px 12px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+  .cancel-btn { background: none; border: 1.5px solid var(--pink-dark); border-radius: 8px; color: var(--pink-dark); font-size: 12px; font-weight: 800; padding: 4px 10px; cursor: pointer; margin-top: 6px; transition: background 0.15s; }
+  .cancel-btn:hover { background: var(--pink); }
+
+  /* CONTACT */
+  .contact-card { background: var(--white); border-radius: 18px; padding: 22px 18px; border: 2px solid var(--blue); margin-bottom: 14px; text-align: center; }
+  .contact-card .avatar { font-size: 52px; margin-bottom: 8px; }
+  .contact-card h2 { font-family: 'Fredoka One', cursive; font-size: 26px; color: var(--blue-dark); }
+  .contact-card p { font-size: 14px; color: var(--muted); line-height: 1.6; margin-top: 6px; }
+  .contact-row { background: var(--white); border-radius: 16px; padding: 14px 18px; border: 2px solid var(--blue); margin-bottom: 10px; display: flex; align-items: center; gap: 14px; }
+  .contact-row .icon { font-size: 24px; flex-shrink: 0; }
+  .contact-row .label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .contact-row .val { font-size: 15px; font-weight: 700; color: var(--blue-dark); margin-top: 2px; }
+  .contact-row a { color: var(--pink-dark); text-decoration: none; }
+  .contact-row a:hover { text-decoration: underline; }
+
+  /* MODAL */
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(58,58,110,0.55); z-index: 200; align-items: center; justify-content: center; padding: 16px; }
+  .modal-bg.show { display: flex; }
+  .modal-box { background: var(--pink); border-radius: 24px; padding: 32px 24px; text-align: center; max-width: 340px; width: 100%; border: 3px solid var(--blue-dark); animation: pop 0.3s ease; }
+  .modal-emoji { font-size: 52px; }
+  .modal-title { font-family: 'Fredoka One', cursive; font-size: 26px; color: var(--blue-dark); margin: 12px 0 8px; }
+  .modal-text { font-size: 14px; color: #5A5A8E; line-height: 1.6; }
+  .modal-ok { margin-top: 20px; padding: 12px 32px; background: var(--blue-dark); color: var(--pink); border: none; border-radius: 999px; font-family: 'Fredoka One', cursive; font-size: 19px; cursor: pointer; transition: opacity 0.15s; }
+  .modal-ok:hover { opacity: 0.85; }
+
+  .empty { text-align: center; padding: 40px 16px; }
+  .empty .big { font-size: 52px; }
+  .empty p { margin-top: 10px; font-size: 15px; color: var(--muted); line-height: 1.5; }
+  footer { text-align: center; padding: 16px; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🐾 Chaima Pet Sitting</h1>
+  <p>Garde &amp; promenade de chiens et chats · Marseille 7ème · 7j/7</p>
+  <span class="price-tag">30min : 5€ &nbsp;|&nbsp; 1h : 10€ &nbsp;|&nbsp; 2h : 20€ &nbsp;|&nbsp; Semaine : 70€</span>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('book')">📅 Réserver</button>
+  <button onclick="showTab('tarifs')">💰 Tarifs</button>
+  <button onclick="showTab('reservations')">📋 Mes résa</button>
+  <button onclick="showTab('contact')">📞 Contact</button>
+</nav>
+
+<main>
+
+  <!-- ===== BOOKING ===== -->
+  <div id="tab-book" class="tab-panel active">
+
+    <div class="info-banner">
+      🤝 <strong>Rencontre préalable obligatoire</strong> — Avant toute garde, une première rencontre sera organisée entre moi, le propriétaire et l'animal pour que tout le monde soit à l'aise en toute confiance.
+    </div>
+
+    <div class="sec-title">📅 Choisissez une date</div>
+    <div class="cal-nav-row">
+      <button class="cal-nav-btn" onclick="prevMonth()">‹</button>
+      <span class="cal-month" id="cal-month-label"></span>
+      <button class="cal-nav-btn" onclick="nextMonth()">›</button>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="legend">
+      <div class="legend-item"><div class="leg-dot" style="background:#D8F5E8;border:1.5px solid #2A6E4A"></div>Disponible</div>
+      <div class="legend-item"><div class="leg-dot" style="background:#3A3A6E"></div>Sélectionné</div>
+    </div>
+
+    <div id="slots-section" style="display:none">
+      <div class="slots-wrap">
+        <div class="slots-date" id="slots-date-label"></div>
+        <div class="slots-grid" id="slots-grid"></div>
+      </div>
+
+      <div class="booking-card">
+        <div class="form-row">
+          <label class="form-label">Votre prénom <span class="required">*</span></label>
+          <input class="form-input" id="inp-name" type="text" placeholder="Ex : Sophie">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Votre téléphone <span class="required">*</span></label>
+          <input class="form-input" id="inp-phone" type="tel" placeholder="06 XX XX XX XX">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Votre email</label>
+          <input class="form-input" id="inp-email" type="email" placeholder="vous@email.com">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Type d'animal <span class="required">*</span></label>
+          <div class="animal-row" id="animal-row">
+            <button class="animal-chip sel" onclick="pickAnimal(this,'Chien')">🐕 Chien</button>
+            <button class="animal-chip" onclick="pickAnimal(this,'Chat')">🐱 Chat</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Race de l'animal <span class="required">*</span></label>
+          <input class="form-input" id="inp-race" type="text" placeholder="Ex : Berger Allemand, Caniche...">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Nom de l'animal <span class="required">*</span></label>
+          <input class="form-input" id="inp-pet" type="text" placeholder="Ex : Rex">
+        </div>
+        <div class="form-row" id="row-nb-chats" style="display:none">
+          <label class="form-label">Nombre de chats</label>
+          <select class="form-select" id="inp-nb-chats" onchange="updateCatSupplement()">
+            <option value="1">1 chat</option>
+            <option value="2">2 chats (+5€ supplément)</option>
+            <option value="3">3 chats (+10€ supplément)</option>
+            <option value="4">4 chats (+15€ supplément)</option>
+          </select>
+          <div id="cat-supplement-note" style="display:none; margin-top:6px; font-size:13px; color:#A04000; font-weight:700;">⚠️ Supplément de <span id="sup-amount"></span>€ pour les chats supplémentaires.</div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Informations sur l'animal</label>
+          <textarea class="form-textarea" id="inp-msg" placeholder="Comportement, habitudes, allergies, infos utiles..."></textarea>
+        </div>
+        <div class="paiement-note">💵 Paiement en espèces après chaque balade / visite.</div>
+      </div>
+
+      <button class="confirm-btn" onclick="confirmBooking()">✅ Envoyer la demande</button>
+    </div>
+  </div>
+
+  <!-- ===== TARIFS ===== -->
+  <div id="tab-tarifs" class="tab-panel">
+    <div class="sec-title">💰 Tarifs</div>
+
+    <div class="tarifs-grid">
+      <div class="tarif-card">
+        <div class="t-label">30 minutes</div>
+        <div class="t-price">5 €</div>
+        <div class="t-note">Visite courte ou promenade rapide</div>
+      </div>
+      <div class="tarif-card">
+        <div class="t-label">1 heure</div>
+        <div class="t-price">10 €</div>
+        <div class="t-note">Balade classique</div>
+      </div>
+      <div class="tarif-card">
+        <div class="t-label">2 heures</div>
+        <div class="t-price">20 €</div>
+        <div class="t-note">Deux balades dans la journée</div>
+      </div>
+      <div class="tarif-card highlight">
+        <div class="t-label">🌟 Forfait semaine</div>
+        <div class="t-price">70 €</div>
+        <div class="t-note">Max 2 visites par jour · Économie garantie !</div>
+      </div>
+    </div>
+
+    <div class="tarif-extra">
+      🐱 <strong>Supplément chats :</strong> +5€ par chat supplémentaire au-delà du premier (ex : 2 chats = +5€, 3 chats = +10€).
+    </div>
+
+    <div class="info-banner">
+      💡 <strong>Exemple d'économie :</strong> Si vous avez besoin de 2 visites par jour sur 7 jours, le forfait semaine à <strong>70€</strong> vous fait économiser jusqu'à <strong>70€</strong> par rapport au tarif à l'unité !
+    </div>
+
+    <div class="paiement-note" style="margin-top:14px">
+      💵 Paiement en espèces après chaque balade / visite.
+    </div>
+
+    <div class="info-banner" style="margin-top:14px">
+      🤝 <strong>Rencontre préalable obligatoire</strong> — Avant toute garde, une première rencontre sera organisée entre moi, le propriétaire et l'animal pour que tout le monde soit en confiance.
+    </div>
+  </div>
+
+  <!-- ===== RESERVATIONS ===== -->
+  <div id="tab-reservations" class="tab-panel">
+    <div class="sec-title">📋 Mes demandes de réservation</div>
+    <div id="resa-list"></div>
+  </div>
+
+  <!-- ===== CONTACT ===== -->
+  <div id="tab-contact" class="tab-panel">
+    <div class="contact-card">
+      <div class="avatar">🧕🏾</div>
+      <h2>Chaima</h2>
+      <p>J'habite dans le 7ème arrondissement de Marseille<br>et je propose mes services pour <strong>garder vos chiens ou chats</strong><br>en toute confiance, 7 jours sur 7 !</p>
+    </div>
+    <div class="contact-row">
+      <div class="icon">📞</div>
+      <div><div class="label">Téléphone</div><div class="val">07.64.09.41.95</div></div>
+    </div>
+    <div class="contact-row">
+      <div class="icon">✉️</div>
+      <div><div class="label">Email</div><div class="val"><a href="mailto:chaimaslm27@gmail.com">chaimaslm27@gmail.com</a></div></div>
+    </div>
+    <div class="contact-row">
+      <div class="icon">📍</div>
+      <div><div class="label">Zone</div><div class="val">Marseille 7ème arrondissement</div></div>
+    </div>
+    <div class="contact-row">
+      <div class="icon">🕐</div>
+      <div><div class="label">Disponibilité</div><div class="val">7 jours sur 7</div></div>
+    </div>
+    <div class="contact-row">
+      <div class="icon">💵</div>
+      <div><div class="label">Paiement</div><div class="val">Espèces après chaque balade</div></div>
+    </div>
+    <div class="contact-row">
+      <div class="icon">💰</div>
+      <div><div class="label">Tarifs</div><div class="val">30min : 5€ · 1h : 10€ · 2h : 20€ · Semaine : 70€</div></div>
+    </div>
+  </div>
+
+</main>
+
+<div class="modal-bg" id="modal">
+  <div class="modal-box">
+    <div class="modal-emoji">🎉</div>
+    <div class="modal-title">Demande envoyée !</div>
+    <div class="modal-text" id="modal-text"></div>
+    <button class="modal-ok" onclick="closeModal()">Super, merci !</button>
+  </div>
+</div>
+
+<footer>🐾 Chaima Pet Sitting · Marseille 7ème · 07.64.09.41.95 · chaimaslm27@gmail.com</footer>
+
+<script>
+const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const DAYS_FR = ['Lu','Ma','Me','Je','Ve','Sa','Di'];
+const SLOT_LABELS = [
+  {label:'30 min', price:'5€'},
+  {label:'1 heure', price:'10€'},
+  {label:'2 heures', price:'20€'},
+  {label:'Semaine', price:'70€'}
+];
+
+let year = new Date().getFullYear();
+let month = new Date().getMonth();
+let selDay = null, selSlot = null, selAnimal = 'Chien';
+let bookedSlots = {};
+let reservations = JSON.parse(localStorage.getItem('chaima_resas') || '[]');
+
+function buildAvailability() {
+  const av = {};
+  const today = new Date(); today.setHours(0,0,0,0);
+  const days = new Date(year, month + 1, 0).getDate();
+  for (let d = 1; d <= days; d++) {
+    const dt = new Date(year, month, d);
+    if (dt < today) continue;
+    av[`${year}-${month}-${d}`] = true;
+  }
+  return av;
+}
+let availability = buildAvailability();
+
+function buildCalendar() {
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  DAYS_FR.forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'cal-label'; el.textContent = d;
+    grid.appendChild(el);
+  });
+  const firstDow = new Date(year, month, 1).getDay();
+  const offset = firstDow === 0 ? 6 : firstDow - 1;
+  for (let i = 0; i < offset; i++) {
+    const el = document.createElement('div'); el.className = 'cal-day empty'; grid.appendChild(el);
+  }
+  const today = new Date(); today.setHours(0,0,0,0);
+  const totalDays = new Date(year, month + 1, 0).getDate();
+  for (let d = 1; d <= totalDays; d++) {
+    const key = `${year}-${month}-${d}`;
+    const dt = new Date(year, month, d);
+    const isPast = dt < today;
+    const avail = availability[key];
+    const isToday = dt.getTime() === today.getTime();
+    const el = document.createElement('div');
+    let cls = 'cal-day';
+    if (isPast || !avail) cls += ' disabled';
+    else cls += ' avail';
+    if (isToday) cls += ' today';
+    if (selDay === d) cls += ' selected';
+    el.className = cls;
+    el.textContent = d;
+    if (avail && !isPast) el.onclick = () => selectDay(d);
+    grid.appendChild(el);
+  }
+  document.getElementById('cal-month-label').textContent = `${MONTHS[month]} ${year}`;
+}
+
+function selectDay(d) {
+  selDay = d; selSlot = null;
+  buildCalendar();
+  document.getElementById('slots-date-label').textContent = `Prestation souhaitée — ${d} ${MONTHS[month]}`;
+  const grid = document.getElementById('slots-grid');
+  grid.innerHTML = '';
+  SLOT_LABELS.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'slot-btn';
+    btn.innerHTML = `<div>${s.label}</div><div style="font-size:18px;margin-top:2px">${s.price}</div>`;
+    btn.onclick = () => {
+      document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected'); selSlot = s.label + ' ' + s.price;
+    };
+    grid.appendChild(btn);
+  });
+  document.getElementById('slots-section').style.display = 'block';
+  document.getElementById('slots-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function pickAnimal(btn, animal) {
+  document.querySelectorAll('.animal-chip').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel'); selAnimal = animal;
+  document.getElementById('row-nb-chats').style.display = animal === 'Chat' ? 'block' : 'none';
+  updateCatSupplement();
+}
+
+function updateCatSupplement() {
+  const nb = parseInt(document.getElementById('inp-nb-chats').value) || 1;
+  const sup = (nb - 1) * 5;
+  const noteEl = document.getElementById('cat-supplement-note');
+  if (nb > 1) {
+    document.getElementById('sup-amount').textContent = sup;
+    noteEl.style.display = 'block';
+  } else {
+    noteEl.style.display = 'none';
+  }
+}
+
+function confirmBooking() {
+  const name = document.getElementById('inp-name').value.trim();
+  const phone = document.getElementById('inp-phone').value.trim();
+  const email = document.getElementById('inp-email').value.trim();
+  const race = document.getElementById('inp-race').value.trim();
+  const pet = document.getElementById('inp-pet').value.trim();
+  const msg = document.getElementById('inp-msg').value.trim();
+  const nbChats = selAnimal === 'Chat' ? document.getElementById('inp-nb-chats').value : '1';
+
+  if (!name) { alert('Merci d\'entrer votre prénom !'); return; }
+  if (!phone) { alert('Merci d\'entrer votre téléphone !'); return; }
+  if (!selDay) { alert('Merci de choisir une date !'); return; }
+  if (!selSlot) { alert('Merci de choisir une prestation !'); return; }
+  if (!race) { alert('Merci d\'indiquer la race de votre animal !'); return; }
+  if (!pet) { alert('Merci d\'indiquer le prénom de votre animal !'); return; }
+
+  const sup = selAnimal === 'Chat' ? (parseInt(nbChats) - 1) * 5 : 0;
+  const supText = sup > 0 ? ` + ${sup}€ supplément (${nbChats} chats)` : '';
+
+  const resa = {
+    id: Date.now(),
+    name, phone, email,
+    pet, race,
+    animal: selAnimal,
+    nbChats,
+    date: `${selDay} ${MONTHS[month]} ${year}`,
+    slot: selSlot,
+    supplement: supText
+  };
+  reservations.unshift(resa);
+  localStorage.setItem('chaima_resas', JSON.stringify(reservations));
+
+  const subject = encodeURIComponent(`Demande Pet Sitting – ${name} – ${resa.date}`);
+  const body = encodeURIComponent(
+    `Bonjour Chaima,\n\nNouvelle demande de réservation !\n\n` +
+    `── Propriétaire ──\n` +
+    `Prénom : ${name}\nTéléphone : ${phone}\nEmail : ${email || 'non renseigné'}\n\n` +
+    `── Animal ──\n` +
+    `Type : ${selAnimal}\nRace : ${race}\nPrénom : ${pet}\n` +
+    (selAnimal === 'Chat' ? `Nombre de chats : ${nbChats}${supText}\n` : '') +
+    `\n── Réservation ──\n` +
+    `Date : ${resa.date}\nPrestation : ${selSlot}${supText}\n\n` +
+    `── Infos animal ──\n${msg || 'Aucune info complémentaire'}\n\n` +
+    `⚠️ Penser à organiser la rencontre préalable !\n\nBonne journée !`
+  );
+  window.open(`mailto:chaimaslm27@gmail.com?subject=${subject}&body=${body}`);
+
+  document.getElementById('modal-text').innerHTML =
+    `<strong>${name}</strong>, votre demande pour <strong>${resa.date}</strong><br>` +
+    `prestation : <strong>${selSlot}</strong>${supText ? `<br><em>${supText}</em>` : ''}<br>` +
+    `pour <strong>${pet}</strong> (${race}) est enregistrée !<br><br>` +
+    `💵 Rappel : paiement en espèces après chaque balade.<br>` +
+    `Chaima vous contactera pour confirmer et organiser la rencontre préalable 🐾`;
+  document.getElementById('modal').classList.add('show');
+
+  ['inp-name','inp-phone','inp-email','inp-race','inp-pet','inp-msg'].forEach(id => document.getElementById(id).value = '');
+  selDay = null; selSlot = null;
+  buildCalendar();
+  document.getElementById('slots-section').style.display = 'none';
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+  renderReservations();
+}
+
+function renderReservations() {
+  const list = document.getElementById('resa-list');
+  if (!reservations.length) {
+    list.innerHTML = `<div class="empty"><div class="big">🐾</div><p>Aucune réservation pour l'instant.<br>Faites votre première demande !</p></div>`;
+    return;
+  }
+  list.innerHTML = reservations.map((r, i) => `
+    <div class="resa-card">
+      <div class="resa-icon">${r.animal === 'Chat' ? '🐱' : '🐕'}</div>
+      <div style="flex:1">
+        <div class="resa-name">${r.name} — ${r.pet}</div>
+        <div class="resa-detail">🐾 ${r.race}</div>
+        <div class="resa-detail">📅 ${r.date}</div>
+        <div class="resa-detail">⏱ ${r.slot}</div>
+        ${r.supplement ? `<div class="resa-detail">➕ ${r.supplement}</div>` : ''}
+        ${r.phone ? `<div class="resa-detail">📞 ${r.phone}</div>` : ''}
+        <button class="cancel-btn" onclick="cancelResa(${i})">Annuler</button>
+      </div>
+      <div class="resa-badge">${r.animal}</div>
+    </div>`).join('');
+}
+
+function cancelResa(i) {
+  if (!confirm('Annuler cette réservation ?')) return;
+  reservations.splice(i, 1);
+  localStorage.setItem('chaima_resas', JSON.stringify(reservations));
+  renderReservations();
+}
+
+function prevMonth() {
+  if (month === 0) { month = 11; year--; } else month--;
+  selDay = null; availability = buildAvailability(); buildCalendar();
+  document.getElementById('slots-section').style.display = 'none';
+}
+function nextMonth() {
+  if (month === 11) { month = 0; year++; } else month++;
+  selDay = null; availability = buildAvailability(); buildCalendar();
+  document.getElementById('slots-section').style.display = 'none';
+}
+
+function showTab(t) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + t).classList.add('active');
+  document.querySelectorAll('nav button').forEach((b, i) => {
+    b.classList.toggle('active', ['book','tarifs','reservations','contact'][i] === t);
+  });
+  if (t === 'reservations') renderReservations();
+}
+
+buildCalendar();
+renderReservations();
+</script>
+</body>
+</html>
